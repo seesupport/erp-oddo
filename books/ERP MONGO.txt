@@ -1,0 +1,129 @@
+Lab1:
+SQL data base issues :
+1- data stored in multiple tables (relationship) diffcult to scale
+2- fixed data structure not easy to modifiy and you need hours to design before development
+in agile projects databases requires constant restructuting 
+3- Performance : data stored across multiple tables and join require many CPU resources , it need to install and configure complex caching to make it faster
+
+Main features in SQL :
+databases are considered relational databases 
+they store related data in seprate table 
+data could queried from multiple tables to join
+-----------------------------------------
+Mongo DB : document database store data in json format 
+could install locally or hosted in cloud 
+record : document (key , value) 
+JSON objects are wirtten inside {"firstName":"jana","lastName":"hisham"}
+JSON array inside []
+like : "students":[{"firstName :"jana","lastName":"hisham",{"firstName":"jon","lastName":"jonj"}}]
+  - document is a raw it could have sting , boolean, array , nested document
+Mongo : documnet database often refered to as non relational 
+flexible documents 
+instead of multiple table we keep all related data together
+-----------------------------------------
+we could work locally with mongo or with cloud in mongoDB atlas is much easier 
+-----------------------------------------------------
+Lab2 :
+insert one : insert single document if the collection we insert in not exist it will be created automatically
+
+insert many : inset multiple documents at once (array of objects)
+[{:},{:}]
+find data : 
+find(): selcet data from collection  it accept query but if we left it empty it well return all documents 
+findOne : 
+-select one document 
+-it also accept query but if it left empty it will return first document it finds
+- only return first match 
+
+projection (optional parameter) : both find and findOne accept a second paramter projection 
+it is an object describes fields to include in results
+(عايزة ارجع مثلا الفيرست نيم وال عنوان بس مش عايزة الدوكيمنت )
+
+Note : id field is always included unless it exculded 
+if id: 0 , title : 1
+- we can not use both 0, 1
+except id we could use 0 to exculde it because it by defult will included 
+==========================
+updateOne(): first parameter the obj wil be upadted second is the value
+db.posts.updateOne( { title: "Post Title 1" }, { $set: { likes: 2 } } )
+
+we have option in Update () is upsert if raw not exist insert it
+
+deleteOne(): will delete first doc that matches the query 
+deleteMany (): delete all docs match the query 
+
+
+-------------------------------------------
+Lab3 
+====
+$eq: Values are equal
+$ne: Values are not equal
+$gt: Value is greater than another value
+$gte: Value is greater than or equal to another value
+$lt: Value is less than another value
+$lte: Value is less than or equal to another value
+$in: Value is matched within an array
+---------------------------------------
+Logical operators
+-  $and return document that match both quries 
+   it could be (explicit)
+ using $and like:
+db.inventory.find( { $and: [ { price: { $ne: 1.99 } }, { price: { $exists: true } } ] } )
+
+-or implicit using "," like:
+db.inventory.find( { price: { $ne: 1.99, $exists: true } } )
+-$or: Returns documents where either query matches
+-$nor: Returns documents where both queries fail to match
+-$not: Returns documents where the query does not match
+-$regex: Allows the use of regular expressions when evaluating field values
+-$text: Performs a text search
+ممكن اسيرش على كلمة في اي حاجة نيم او عنوان اي حاجة والتيكست بتاخد كبرامتر سيرش وبدي السيرش الحاجة الي عايزة اسيرش عليها 
+-$inc بتزود أو تنقص (use with update)
+بمعني أن لو مثلا قولت $inc:{quantity : -2,"metrics orders":1}
+so quantity -2 mean decrement quntities that match specific query with 2 but orders :1 it mean increment with 1 
+- $rename : rename a field 
+-$set : set value of field 
+- unset : remove value 
+- $addToSet: add distinct element to array 
+-$pop : if i pop :{scores:-1} it means remove first element of scores but if scores is 1 it means remove last element of scores 
+ex: 100,200,300,400
+pop :-1 remove 100   pop:1 remove 400
+-$pull remove all element from an array that match query
+-$push : add element to array if it list we use $each with push 
+=========================================
+Lab4
+=====
+we have an example and we will apply it in lab 
+if i have 5 documents(raws) 1- have likes (1) 2-likes=2 3- likes (3) 4- likes(5) 5-likes(10) 
+Aggergation piplines (1-match , 2- group 3-sort 4- project)
+-- match  بحط كوندشن معينة افلتر على اساسها
+so if condidion is likes :{$gt:2}so the result of match is 4 documents likes (3,4,5,10)
+-- group : take the results of match (in our condition we have 4 documents)
+ group take parameters like {_id:} it is not the id on collection it is the thing we will group based on it
+ and another parameter totalLikes it we will appear in result that sum likes 
+
+-- $limit is limit the number of documents passed to next stage 
+for example : if we have 5 documents match the condition and w want to group if we have limit :2 it mean we will pass to group only first two document that match 
+-- $project : the field we want to show 1 for you want show it and 0 you did not want to show we can not use both 0 and 1 execept in id 
+-- $sort if sort:1 it is sort ascending -1 is decending
+==============================
+we could add field with $addFields 
+ex:db.restaurants.aggregate([
+{$addFields:{avgGrade:{ $avg: "$grades.score" }}},
+{$project: {"name": 1,"avgGrade": 1}},{$limit: 5}])
+
+--------------------------
+we could also count number of matches  with $count
+-----------------------------------------
+look up (join) 
+db.comments.aggregate([
+{$lookup: {from: "movies", localField: "movie_id", foreignField: "_id",as: "movie_details",},},
+{$limit: 1}])
+
+from : is the collection we want to join with 
+localField:"" field in collection we in 
+foreginField : field collection we join with
+as: the name 
+======================
+$out : get the data to another collection 
+=========================================
